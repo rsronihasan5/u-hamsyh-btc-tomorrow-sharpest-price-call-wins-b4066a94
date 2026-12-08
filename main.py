@@ -73,8 +73,29 @@ def validate_entry(text):
     return None
 
 
+def validate_call(text):
+    """Judge-brief self-check: 1-2 sentences, names BTC, states a price
+    move and a concrete invalidation. Returns an error string, or None.
+    """
+    sentences = [s for s in text.replace("?", ".").replace("!", ".").split(".")
+                 if s.strip()]
+    if not (1 <= len(sentences) <= 2):
+        return "call must be 1-2 sentences, got %d" % len(sentences)
+    if "BTC" not in text:
+        return "call must name BTC"
+    if "$" not in text:
+        return "call must state a price"
+    if "dead" not in text.lower():
+        return "call must state where it is dead (invalidation)"
+    return None
+
+
 def main():
     error = validate_entry(ENTRY)
+    if error is not None:
+        print(error, file=sys.stderr)
+        return 1
+    error = validate_call(ENTRY)
     if error is not None:
         print(error, file=sys.stderr)
         return 1
